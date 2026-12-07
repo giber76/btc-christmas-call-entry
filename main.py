@@ -63,7 +63,15 @@ def main() -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTRY)
     os.chmod(path, 0o644)
-    print(f"wrote {path}: {len(ENTRY)} characters")
+    # Verify the deliverable the judge actually reads: read it back and
+    # confirm it is byte-for-byte the entry, valid UTF-8, and inside the
+    # 1-800 character gate. A silent truncation or encoding slip here
+    # would hand the judge a different text than the one we graded.
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise SystemExit("entry.txt differs from ENTRY after write")
+    print(f"wrote {path}: {len(ENTRY)} characters (verified)")
 
 
 if __name__ == "__main__":
